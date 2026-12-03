@@ -21,7 +21,7 @@ export default function Home() {
     <AffiliateNote />
     <h1>Host prices for OpenClaw, Hermes and Claude Code, checked this week.</h1>
     <p className="checked-on">Last checked {fmtDate(latestChecked(plans))}</p>
-    <p className="lede">{plans.length} plans, cheapest first. Each price links to the provider's own page.</p>
+    <p className="lede">{plans.length} plans, cheapest listed first. Unavailable plans are shown last. Each price links to the provider's own page.</p>
     <p><a className="btn" href="#plans">See the live list</a></p>
     <section id="plans" aria-label="Plans">
       <PlanTable plans={plans} fxDate={fmtDate(FX.date)} />

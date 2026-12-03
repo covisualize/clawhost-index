@@ -14,10 +14,10 @@ export const metadata = pageMeta({
 const NONE = "No official figure";
 const fits = (p, agent, ram) => p.ram_gb >= ram && supports(p, agent);
 // Paid plans only: a £0 free tier at the top would hide what a server really costs.
-const cheapest = (plans, agent, ram) => plans.filter(p => p.type !== "free" && fits(p, agent, ram)).sort((a, b) => a.gbp - b.gbp).slice(0, 3);
+const cheapest = (plans, agent, ram) => plans.filter(p => p.availability === "Listed" && p.type !== "free" && fits(p, agent, ram)).sort((a, b) => a.gbp - b.gbp).slice(0, 3);
 
 function FreeTiers({ plans, agent }) {
-  const free = plans.filter(p => p.type === "free" && fits(p, agent, agent.minRamGb));
+  const free = plans.filter(p => p.availability === "Listed" && p.type === "free" && fits(p, agent, agent.minRamGb));
   if (!free.length) return null;
   return (<p className="src free-tier">Free tier that also meets the minimum: {free.map((p, i) => <span key={p.id}>{i > 0 && "; "}<a href={`/provider/${p.providerSlug}/`}>{`${p.provider} ${p.plan}`}</a>{` (${p.vcpu} vCPU, ${p.ram_gb} GB).${p.billing_note ? ` ${p.billing_note}.` : ""}`}</span>)} Free tiers have limits, so read the <a href="/gotchas/">7 gotchas</a> first.</p>);
 }

@@ -12,7 +12,7 @@ export default function PlanTable({ plans, fxDate }) {
   useEffect(() => { if (box.current && window.matchMedia("(min-width: 641px)").matches) box.current.open = true; }, []);
   const rows = plans.filter(p => p.ram_gb >= ram && (max === "" || p.gbp <= +max) &&
     (type === "all" || (type === "managed") === p.managed) &&
-    (agent === "all" || p.agents.some(a => a.includes(agent) || a.startsWith("Any"))) && (!oc || p.oneClick)).sort(sort === "renewal" ? byRenewal : (a,b)=>a.gbp-b.gbp);
+    (agent === "all" || p.agents.some(a => a.includes(agent) || a.startsWith("Any"))) && (!oc || p.oneClick)).sort((a, b) => Number(a.availability !== "Listed") - Number(b.availability !== "Listed") || (sort === "renewal" ? byRenewal(a, b) : a.gbp - b.gbp));
   return (<>
     <details className="filter-box" ref={box}>
       <summary>Filter and sort</summary>
@@ -25,7 +25,7 @@ export default function PlanTable({ plans, fxDate }) {
         <label className="check"><input type="checkbox" checked={oc} onChange={e=>setOc(e.target.checked)} /> One-click install only</label>
       </div>
     </details>
-    <p className="src count" aria-live="polite">{rows.length} plans · {sort === "renewal" ? "cheapest renewal first, Not stated last" : "cheapest first"} · GBP at ECB rates of {fxDate}, original price underneath</p>
+    <p className="src count" aria-live="polite">{rows.length} plans · {sort === "renewal" ? "cheapest renewal first, Not stated last" : "cheapest first"} among listed plans · Unavailable plans last · GBP at ECB rates of {fxDate}, original price underneath</p>
     {rows.length === 0 && <p className="box">No plans match those filters. Try a higher price or less RAM.</p>}
     <table className="plans"><thead><tr><th>Provider / plan</th><th aria-sort={sort === "current" ? "ascending" : undefined}>Price /mo (GBP)</th><th aria-sort={sort === "renewal" ? "ascending" : undefined}>Renews at /mo (GBP)</th><th>vCPU · RAM · disk</th><th>Agents</th><th>Checked</th><th><span className="sr-only">Link</span></th></tr></thead>
     <tbody>{rows.map(p=>(<tr key={p.id}>
@@ -37,6 +37,6 @@ export default function PlanTable({ plans, fxDate }) {
       <td data-label="Specs" className="c-spec">{p.vcpu} vCPU · {p.ram_gb} GB · {p.disk_gb} GB disk<span className="src kind">{p.managed?"Managed":p.type==="free"?"Free tier":"VPS"}</span></td>
       <td data-label="Agents" className="c-agents">{agentLabel(p.agents)}{p.oneClick&&<>. One-click: {p.oneClick}</>}</td>
       <td data-label="Source" className="src c-src"><span className="checked">Checked <time dateTime={p.source_checked}>{p.checkedLabel}</time></span> · <a href={p.source_url} rel="nofollow" aria-label={`${p.provider} ${p.plan} price source`}>Source</a>{p.stale&&<> <span className="stale">STALE</span></>}{p.thirdParty&&<> <span className="unv">UNVERIFIED</span></>}</td>
-    <td className="c-visit">{p.affiliate_url?<><a href={p.affiliate_url} rel="sponsored nofollow noopener" target="_blank" aria-label={`Visit ${p.provider} (affiliate link, opens in a new tab)`}>Visit</a><div className="aff">affiliate</div></>:<a href={p.source_url} rel="nofollow noopener" target="_blank" aria-label={`Visit ${p.provider} (opens in a new tab)`}>Visit</a>}</td>
+    <td className="c-visit">{p.availability !== "Listed" ? null : p.affiliate_url?<><a href={p.affiliate_url} rel="sponsored nofollow noopener" target="_blank" aria-label={`Visit ${p.provider} (affiliate link, opens in a new tab)`}>Visit</a><div className="aff">affiliate</div></>:<a href={p.source_url} rel="nofollow noopener" target="_blank" aria-label={`Visit ${p.provider} (opens in a new tab)`}>Visit</a>}</td>
     </tr>))}</tbody></table></>);
 }

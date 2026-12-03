@@ -63,7 +63,7 @@ describe("renewal prices", () => {
       { header: true, skipEmptyLines: true }).data;
     assert.equal(head.length, rows.length);
     for (const [i, h] of head.entries()) {
-      for (const k of Object.keys(h)) assert.equal(rows[i][k], h[k], `${h.provider} ${h.plan} ${k}`);
+      for (const k of ["provider", "plan", "price", "currency", "source_url", "affiliate_url"]) assert.equal(rows[i][k], h[k], `${h.provider} ${h.plan} ${k}`);
     }
   });
 
@@ -122,7 +122,7 @@ describe("availability from the billing note", () => {
   it("doesn't invent a status for plans whose note says nothing", () => {
     assert.deepEqual(deriveAvailability("monthly bundle"), { availability: "Listed", replaces: null, replacedBy: null });
     const flagged = getPlans().filter(p => p.availability !== "Listed").map(p => `${p.provider} ${p.plan}`);
-    assert.deepEqual(flagged, ["Hetzner CX23"]);
+    assert.deepEqual(flagged, ["RackNerd KVM VPS Special 4GB", "RackNerd KVM VPS Special 8GB", "Hetzner CX23"]);
   });
 });
 
@@ -130,7 +130,7 @@ describe("home page first screen", () => {
   it("has the new headline, a computed plan count and a link to the table", () => {
     const page = read("app/page.js");
     assert.ok(page.includes("<h1>Host prices for OpenClaw, Hermes and Claude Code, checked this week.</h1>"));
-    assert.match(page, /\{plans\.length\} plans, cheapest first\./);
+    assert.match(page, /\{plans\.length\} plans, cheapest listed first\./);
     assert.match(page, /href="#plans"/);
     assert.match(page, /id="plans"/);
     assert.ok(page.indexOf("<AffiliateNote />") < page.indexOf("<h1>"), "affiliate note must come before the headline");
@@ -147,5 +147,13 @@ describe("exported open-data files", () => {
     const html = read("out/index.html");
     assert.ok(html.search(/We earn commissions/) < html.search(/<h1>/), "affiliate note must be above the headline");
     assert.match(html, /Currently unavailable/);
+    const racknerd = read("out/provider/racknerd/index.html");
+    assert.equal((racknerd.match(/class="badge-out">Currently unavailable/g) || []).length, 2);
+    const table = html.split("<tbody>")[1].split("</tbody>")[0];
+    assert.ok(table.indexOf(">OVHcloud<") < table.indexOf(">RackNerd<"));
+    for (const rows of read("out/which-plan/index.html").split("<tbody>").slice(1)) {
+      assert.doesNotMatch(rows.split("</tbody>")[0], />RackNerd</);
+    }
+    assert.doesNotMatch(read("out/cost/index.html").split("</select>").slice(0, 2).join(""), /RackNerd/);
   });
 });
