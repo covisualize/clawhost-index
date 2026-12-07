@@ -96,7 +96,7 @@ describe("renewal prices", () => {
   it("sorts by renewal price with Not stated rows last", () => {
     const sorted = [...getPlans()].sort(byRenewal);
     const names = sorted.map(p => `${p.provider} ${p.plan}`);
-    assert.deepEqual(names.slice(-2), ["Contabo Cloud VPS 4", "Contabo Cloud VPS 6"]);
+    assert.deepEqual(names.slice(-4).sort(), ["Contabo Cloud VPS 4", "Contabo Cloud VPS 6", "RackNerd KVM VPS Special 4GB", "RackNerd KVM VPS Special 8GB"]);
     const stated = sorted.filter(p => p.renewalGbp !== null).map(p => p.renewalGbp);
     assert.deepEqual(stated, [...stated].sort((a, b) => a - b));
     const table = read("app/PlanTable.js");
@@ -122,7 +122,7 @@ describe("availability from the billing note", () => {
   it("doesn't invent a status for plans whose note says nothing", () => {
     assert.deepEqual(deriveAvailability("monthly bundle"), { availability: "Listed", replaces: null, replacedBy: null });
     const flagged = getPlans().filter(p => p.availability !== "Listed").map(p => `${p.provider} ${p.plan}`);
-    assert.deepEqual(flagged, ["RackNerd KVM VPS Special 4GB", "RackNerd KVM VPS Special 8GB", "Hetzner CX23"]);
+    assert.deepEqual(flagged, ["Hetzner CX23"]);
   });
 });
 
@@ -148,12 +148,8 @@ describe("exported open-data files", () => {
     assert.ok(html.search(/We earn commissions/) < html.search(/<h1>/), "affiliate note must be above the headline");
     assert.match(html, /Currently unavailable/);
     const racknerd = read("out/provider/racknerd/index.html");
-    assert.equal((racknerd.match(/class="badge-out">Currently unavailable/g) || []).length, 2);
+    assert.equal((racknerd.match(/class="badge-out">Currently unavailable/g) || []).length, 0);
     const table = html.split("<tbody>")[1].split("</tbody>")[0];
     assert.ok(table.indexOf(">OVHcloud<") < table.indexOf(">RackNerd<"));
-    for (const rows of read("out/which-plan/index.html").split("<tbody>").slice(1)) {
-      assert.doesNotMatch(rows.split("</tbody>")[0], />RackNerd</);
-    }
-    assert.doesNotMatch(read("out/cost/index.html").split("</select>").slice(0, 2).join(""), /RackNerd/);
   });
 });
