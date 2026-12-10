@@ -72,7 +72,8 @@ describe("renewal prices", () => {
       const p = plan("Contabo", name);
       assert.equal(p.renewal, null);
       assert.equal(p.renewalGbp, null);
-      assert.equal(p.renewalSource, "https://contabo.com/en/vps/");
+      assert.equal(p.renewalSource, p.source_url);
+      assert.match(p.renewalSource, /^https:\/\/contabo\.com\/en(-us)?\/vps\//);
       assert.equal(renewalServerGbp(p, 0.75), null);
     }
   });

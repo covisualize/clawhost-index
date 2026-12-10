@@ -5,7 +5,10 @@ import Papa from "papaparse";
 
 const CONTABO_VPS = "https://www.kqzyfj.com/click-101910290-17165311";
 const CONTABO_HOME = "https://www.jdoqocy.com/click-101910290-17207185";
-const CONTABO_SOURCE = "https://contabo.com/en/vps/";
+const CONTABO_SOURCES = {
+  "Cloud VPS 4": "https://contabo.com/en-us/vps/cloud-vps-core-4",
+  "Cloud VPS 6": "https://contabo.com/en/vps/cloud-vps-core-6",
+};
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 describe("Contabo CJ affiliate links", () => {
@@ -16,8 +19,8 @@ describe("Contabo CJ affiliate links", () => {
     for (const r of contabo) {
       assert.equal(r.affiliate_url, CONTABO_VPS, `${r.plan} should use the Contabo CJ URL`);
       // Price and renewal citations stay on Contabo's own page.
-      assert.equal(r.source_url, CONTABO_SOURCE);
-      assert.equal(r.renewal_source_url, CONTABO_SOURCE);
+      assert.equal(r.source_url, CONTABO_SOURCES[r.plan]);
+      assert.equal(r.renewal_source_url, CONTABO_SOURCES[r.plan]);
     }
     for (const r of rows.filter((r) => r.provider !== "Contabo")) {
       for (const value of Object.values(r)) {
@@ -59,8 +62,9 @@ describe("exported Contabo affiliate HTML", () => {
       const html = read(file);
       assert.match(html, /<a href="https:\/\/www\.kqzyfj\.com\/click-101910290-17165311" rel="sponsored nofollow noopener" target="_blank"[^>]*>Visit<\/a>/);
       assert.match(html, /We earn commissions when you shop through some links on this page/);
-      // Price-source citations stay on Contabo's own page.
-      assert.match(html, /href="https:\/\/contabo\.com\/en\/vps\/"/);
+      // Price-source citations stay on Contabo's own pages.
+      assert.match(html, /href="https:\/\/contabo\.com\/en-us\/vps\/cloud-vps-core-4"/);
+      assert.match(html, /href="https:\/\/contabo\.com\/en\/vps\/cloud-vps-core-6"/);
     }
   });
 
@@ -80,8 +84,9 @@ describe("exported Contabo affiliate HTML", () => {
       const outbound = anchors.filter((a) => /^https?:/.test(hrefOf(a) ?? ""));
       for (const a of outbound.filter((a) => /contabo/i.test(a))) {
         const href = hrefOf(a);
-        assert.ok(allowed.includes(href) || href === CONTABO_SOURCE, `${file}: unexpected Contabo href ${href}`);
-        if (href === CONTABO_SOURCE) assert.doesNotMatch(a, /sponsored/, `${file}: Source citation must not be sponsored`);
+        const ownPage = Object.values(CONTABO_SOURCES).includes(href);
+        assert.ok(allowed.includes(href) || ownPage, `${file}: unexpected Contabo href ${href}`);
+        if (ownPage) assert.doesNotMatch(a, /sponsored/, `${file}: Source citation must not be sponsored`);
       }
     }
   });
