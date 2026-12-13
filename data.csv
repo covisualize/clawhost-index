@@ -1,8 +1,8 @@
 provider,plan,type,vcpu,ram_gb,disk_gb,price,currency,billing_note,source_url,source_checked,verified,affiliate_url,renewal_price,renewal_source_url
 OVHcloud,VPS-1,vps,2,4,40,4.54,USD,'from' price,https://www.ovhcloud.com/en/vps/,2026-12-10,provider,,4.54,https://www.ovhcloud.com/en/vps/
 OVHcloud,VPS-2,vps,4,8,75,8.50,USD,'from' price,https://www.ovhcloud.com/en/vps/,2026-12-10,provider,,8.50,https://www.ovhcloud.com/en/vps/
-RackNerd,KVM VPS Special 4GB,vps,3,4,60,5.00,USD,$59.99/yr paid annually; renewal price not stated; one-click OpenClaw & Hermes,https://www.racknerd.com/specials/,2026-12-10,provider,,,https://www.racknerd.com/specials/
-RackNerd,KVM VPS Special 8GB,vps,7,8,150,10.00,USD,$119.99/yr paid annually; renewal price not stated; one-click OpenClaw & Hermes,https://www.racknerd.com/specials/,2026-12-10,provider,,,https://www.racknerd.com/specials/
+RackNerd,KVM VPS Special 4GB,vps,3,4,60,5.00,USD,$59.99/yr paid annually; renews at the same annual rate; one-click Hermes only; one-click install erases existing server data. Back up first.,https://www.racknerd.com/specials/,2026-12-13,provider,,5.00,https://www.racknerd.com/specials/
+RackNerd,KVM VPS Special 8GB,vps,7,8,150,10.00,USD,$119.99/yr paid annually; renews at the same annual rate; one-click OpenClaw & Hermes; one-click install erases existing server data. Back up first.,https://www.racknerd.com/specials/,2026-12-13,provider,,10.00,https://www.racknerd.com/specials/
 IONOS,VPS M+,vps,2,4,120,14.00,USD,monthly; cancel anytime,https://www.ionos.com/servers/vps,2026-12-10,provider,,14.00,https://www.ionos.com/servers/vps
 IONOS,VPS L+,vps,4,8,240,25.00,USD,monthly; cancel anytime,https://www.ionos.com/servers/vps,2026-12-10,provider,,25.00,https://www.ionos.com/servers/vps
 Hostinger,KVM 1,vps,1,4,50,6.49,USD,24 months upfront; renews $11.99/mo; one-click OpenClaw & Hermes,https://www.hostinger.com/vps-hosting,2026-12-10,provider,,11.99,https://www.hostinger.com/vps-hosting
