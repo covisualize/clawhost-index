@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { byRenewal } from "../lib/cost";
+import { matchesAgent } from "../lib/plan-filters";
 import { COMPARE_LIMIT, compareKey, comparisonUrl, readComparison, toggleComparison } from "../lib/compare";
 import PlanComparison from "./PlanComparison";
 const sym = (cur) => cur === "EUR" ? "€" : "$";
@@ -31,7 +32,7 @@ export default function PlanTable({ plans, fxDate }) {
   useEffect(() => { if (box.current && window.matchMedia("(min-width: 641px)").matches) box.current.open = true; }, []);
   const rows = plans.filter(p => p.ram_gb >= ram && (max === "" || p.gbp <= +max) &&
     (type === "all" || (type === "managed") === p.managed) &&
-    (agent === "all" || p.agents.some(a => a.includes(agent) || a.startsWith("Any"))) && (!oc || p.oneClick)).sort((a, b) => Number(a.availability !== "Listed") - Number(b.availability !== "Listed") || (sort === "renewal" ? byRenewal(a, b) : a.gbp - b.gbp));
+    matchesAgent(p, agent, oc)).sort((a, b) => Number(a.availability !== "Listed") - Number(b.availability !== "Listed") || (sort === "renewal" ? byRenewal(a, b) : a.gbp - b.gbp));
   return (<>
     <PlanComparison items={picks} onRemove={changeSelection} onClear={() => updateSelection([])} />
     <details className="filter-box" ref={box}>

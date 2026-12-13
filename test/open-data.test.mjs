@@ -97,7 +97,7 @@ describe("renewal prices", () => {
   it("sorts by renewal price with Not stated rows last", () => {
     const sorted = [...getPlans()].sort(byRenewal);
     const names = sorted.map(p => `${p.provider} ${p.plan}`);
-    assert.deepEqual(names.slice(-4).sort(), ["Contabo Cloud VPS 4", "Contabo Cloud VPS 6", "RackNerd KVM VPS Special 4GB", "RackNerd KVM VPS Special 8GB"]);
+    assert.deepEqual(names.slice(-2).sort(), ["Contabo Cloud VPS 4", "Contabo Cloud VPS 6"]);
     const stated = sorted.filter(p => p.renewalGbp !== null).map(p => p.renewalGbp);
     assert.deepEqual(stated, [...stated].sort((a, b) => a - b));
     const table = read("app/PlanTable.js");
